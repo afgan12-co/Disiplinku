@@ -17,6 +17,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Restore Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import binascii
+          import json
+          import os
+          from pathlib import Path
+
+          value = os.environ.get("GOOGLE_SERVICES_JSON", "").strip()
+          if not value:
+              raise SystemExit("Set the GOOGLE_SERVICES_JSON Actions secret before building.")
+
+          try:
+              config = json.loads(value)
+              payload = value.encode("utf-8")
+          except json.JSONDecodeError:
+              try:
+                  payload = base64.b64decode("".join(value.split()), validate=True)
+                  config = json.loads(payload)
+              except (binascii.Error, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                  raise SystemExit(
+                      "GOOGLE_SERVICES_JSON must contain valid JSON text or base64-encoded JSON."
+                  ) from None
+
+          if (
+              not isinstance(config, dict)
+              or not isinstance(config.get("project_info"), dict)
+              or not isinstance(config.get("client"), list)
+          ):
+              raise SystemExit("GOOGLE_SERVICES_JSON is not a valid Firebase Android configuration.")
+
+          Path("app/google-services.json").write_bytes(payload)
+          print("Firebase Android configuration restored.")
+          PY
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:

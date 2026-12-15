@@ -14,6 +14,10 @@ Aplikasi Android untuk membangun pola kebiasaan yang teratur dan jelas dengan pe
 2. Buka file yang sudah terunduh, lalu izinkan **Instal dari Sumber Tidak Dikenal** jika diminta oleh sistem.
 3. Khusus **HP Xiaomi (HyperOS/MIUI)**: setelah terinstal, buka **Info Aplikasi > Penghemat Baterai > Tanpa Pembatasan** dan aktifkan **Notifikasi** agar pengingat harian dan pembaruan widget berjalan lancar.
 
+## Konfigurasi Build APK
+
+Sebelum menjalankan workflow **Build DisiplinKu Android APK**, tambahkan repository secret bernama `GOOGLE_SERVICES_JSON` di **Settings > Secrets and variables > Actions**. Isinya dapat berupa teks dari `app/google-services.json` atau konten file tersebut yang sudah di-encode base64. Jangan commit file konfigurasi Firebase ke repositori. Workflow akan menghentikan build jika secret belum tersedia atau tidak valid.
+
 ## Fitur Utama
 
 - **Pola Kebiasaan Terstruktur**: Kelompokkan kebiasaan berdasarkan waktu (**Pagi**, **Siang**, **Sore**, **Malam**) lengkap dengan target mingguan dan pengingat jadwal.
