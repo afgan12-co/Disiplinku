@@ -1,0 +1,6 @@
+{
+  "name": "DisiplinKu",
+  "description": "Aplikasi kedisiplinan untuk membangun pola kebiasaan teratur dengan pengingat harian inspiratif, grafik kemajuan, catatan harian, evaluasi harian, mode gelap, dan widget interaktif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

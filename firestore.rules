@@ -1,0 +1,211 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidHabit(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 80 &&
+             data.description is string &&
+             data.description.size() <= 200 &&
+             data.timeOfDay in ['PAGI', 'SIANG', 'SORE', 'MALAM'] &&
+             data.iconKey in ['CHECK', 'BOOK', 'FITNESS', 'WATER', 'MEDITATE', 'CODE', 'PRAY', 'SLEEP'] &&
+             (!('reminderTime' in data) || (
+               data.reminderTime is string &&
+               data.reminderTime.size() == 5 &&
+               data.reminderTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+             )) &&
+             data.targetDaysPerWeek is int &&
+             data.targetDaysPerWeek >= 1 &&
+             data.targetDaysPerWeek <= 7 &&
+             data.archived is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabitLog(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidId(data.habitId) &&
+             isValidDateKey(data.dateKey) &&
+             data.completed is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEvaluation(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidDateKey(data.dateKey) &&
+             data.disciplineScore is int &&
+             data.disciplineScore >= 1 &&
+             data.disciplineScore <= 5 &&
+             data.mood in ['SEMANGAT', 'TENANG', 'FOKUS', 'LELAH', 'KURANG_FOKUS'] &&
+             data.wins is string &&
+             data.wins.size() <= 500 &&
+             data.obstacles is string &&
+             data.obstacles.size() <= 500 &&
+             data.tomorrowPlan is string &&
+             data.tomorrowPlan.size() <= 500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNote(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidDateKey(data.dateKey) &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 100 &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 2000 &&
+             data.tag in ['REFLEKSI', 'IDE', 'SYUKUR', 'TARGET'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(habitId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'description', 'timeOfDay',
+                           'iconKey', 'targetDaysPerWeek', 'archived',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'description', 'timeOfDay',
+                           'iconKey', 'reminderTime', 'targetDaysPerWeek', 'archived',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidHabit(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(habitId) &&
+                         isValidHabit(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'description', 'timeOfDay', 'iconKey',
+                           'reminderTime', 'targetDaysPerWeek', 'archived', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      match /habitLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'habitId', 'dateKey', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'habitId', 'dateKey', 'completed', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidHabitLog(incoming(), userId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/habits/$(incoming().habitId));
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidHabitLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().habitId == existing().habitId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completed', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /evaluations/{evalId} {
+        allow get: if isOwner(userId) && isValidId(evalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(evalId) &&
+                         incoming().dateKey == evalId &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'disciplineScore', 'mood',
+                           'wins', 'obstacles', 'tomorrowPlan', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'disciplineScore', 'mood',
+                           'wins', 'obstacles', 'tomorrowPlan', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidEvaluation(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(evalId) &&
+                         isValidEvaluation(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'disciplineScore', 'mood', 'wins', 'obstacles', 'tomorrowPlan', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(evalId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'title', 'content', 'tag', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'title', 'content', 'tag', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidNote(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateKey', 'title', 'content', 'tag', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+    }
+  }
+}

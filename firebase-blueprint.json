@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "Habit": {
+      "title": "Habit",
+      "description": "A user-defined daily discipline habit with schedule slot and optional reminder time.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Habit title (1..80 chars)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional habit details or cue (0..200 chars)."
+        },
+        "timeOfDay": {
+          "type": "string",
+          "enum": ["PAGI", "SIANG", "SORE", "MALAM"],
+          "description": "Time-of-day routine slot."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["CHECK", "BOOK", "FITNESS", "WATER", "MEDITATE", "CODE", "PRAY", "SLEEP"],
+          "description": "Icon identifier for the habit."
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "Optional 24-hour reminder time HH:mm."
+        },
+        "targetDaysPerWeek": {
+          "type": "integer",
+          "description": "Weekly target days (1..7)."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether the habit is archived."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "description",
+        "timeOfDay",
+        "iconKey",
+        "targetDaysPerWeek",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion record for a habit on a specific yyyy-MM-dd date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "habitId": {
+          "type": "string",
+          "description": "Referenced habit document ID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key in yyyy-MM-dd format."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state for this date."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["userId", "habitId", "dateKey", "completed", "createdAt", "updatedAt"]
+    },
+    "DailyEvaluation": {
+      "title": "DailyEvaluation",
+      "description": "Daily self-evaluation with discipline score, mood, wins, obstacles, and next-day plan.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key in yyyy-MM-dd format."
+        },
+        "disciplineScore": {
+          "type": "integer",
+          "description": "Self-evaluated discipline score from 1 to 5."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["SEMANGAT", "TENANG", "FOKUS", "LELAH", "KURANG_FOKUS"],
+          "description": "Daily focus and energy mood."
+        },
+        "wins": {
+          "type": "string",
+          "description": "Key wins achieved today (0..500 chars)."
+        },
+        "obstacles": {
+          "type": "string",
+          "description": "Obstacles faced today (0..500 chars)."
+        },
+        "tomorrowPlan": {
+          "type": "string",
+          "description": "Concrete improvement plan for tomorrow (0..500 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "disciplineScore",
+        "mood",
+        "wins",
+        "obstacles",
+        "tomorrowPlan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyNote": {
+      "title": "DailyNote",
+      "description": "User daily journal note with title, content, dateKey, and category tag.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Date key in yyyy-MM-dd format."
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title (1..100 chars)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Note body (1..2000 chars)."
+        },
+        "tag": {
+          "type": "string",
+          "enum": ["REFLEKSI", "IDE", "SYUKUR", "TARGET"],
+          "description": "Journal note category tag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["userId", "dateKey", "title", "content", "tag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User-scoped discipline habits."
+    },
+    "/users/{userId}/habitLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HabitLog" },
+      "description": "User-scoped daily habit completion logs."
+    },
+    "/users/{userId}/evaluations/{evalId}": {
+      "schema": { "$ref": "#/entities/DailyEvaluation" },
+      "description": "User-scoped daily discipline evaluations keyed by yyyy-MM-dd."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/DailyNote" },
+      "description": "User-scoped daily journal notes."
+    }
+  }
+}

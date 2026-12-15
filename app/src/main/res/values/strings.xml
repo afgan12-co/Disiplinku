@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">DisiplinKu</string>
+    <string name="widget_name">DisiplinKu Hari Ini</string>
+    <string name="widget_description">Pantau dan centang kebiasaan harian serta kutipan motivasi langsung dari layar utama.</string>
+    <string name="nav_today">Hari Ini</string>
+    <string name="nav_progress">Kemajuan</string>
+    <string name="nav_journal">Catatan</string>
+    <string name="nav_settings">Pengingat</string>
+    <string name="sign_in_with_google">Masuk dengan Google</string>
+    <string name="sign_out">Keluar</string>
+    <string name="add_habit">Tambah Kebiasaan</string>
+    <string name="edit_habit">Ubah Kebiasaan</string>
+    <string name="daily_motivation">Motivasi Hari Ini</string>
+    <string name="new_quote">Motivasi Baru</string>
+    <string name="daily_evaluation">Evaluasi Harian</string>
+    <string name="daily_notes">Catatan Harian</string>
+    <string name="reminder_channel_name">Pengingat Disiplin Harian</string>
+    <string name="reminder_channel_desc">Notifikasi pengingat kebiasaan harian dan kutipan motivasi inspiratif.</string>
+    <string name="cd_toggle_dark_mode">Ubah mode gelap atau terang</string>
+    <string name="cd_habit_check">Tandai kebiasaan selesai</string>
+    <string name="cd_refresh_quote">Ganti kutipan motivasi</string>
+    <string name="cd_hero_banner">Ilustrasi kedisiplinan matahari terbit</string>
+    <string name="cd_empty_illustration">Ilustrasi jurnal kebiasaan</string>
+</resources>
