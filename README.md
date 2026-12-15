@@ -1,7 +1,9 @@
 # DisiplinKu
 
 <!-- APK_DOWNLOAD_START -->
-> **Status APK Android:** Silakan buka tab **Actions** di repositori ini untuk memastikan build selesai (centang hijau), lalu buka tab **Releases** untuk mengunduh **`DisiplinKu-debug.apk`**. Setelah build pertama selesai, tombol unduh langsung akan muncul otomatis di sini.
+[![Unduh APK Android](https://img.shields.io/badge/Unduh_APK-Android-1B5E4B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/afgan12-co/Disiplinku/releases/latest/download/DisiplinKu-debug.apk)
+
+**[Klik di sini untuk langsung mengunduh DisiplinKu-debug.apk (Android)](https://github.com/afgan12-co/Disiplinku/releases/latest/download/DisiplinKu-debug.apk)**
 <!-- APK_DOWNLOAD_END -->
 
 Aplikasi Android untuk membangun pola kebiasaan yang teratur dan jelas dengan pengingat harian inspiratif, grafik kemajuan, catatan harian, evaluasi harian, mode gelap, serta widget layar utama interaktif.
