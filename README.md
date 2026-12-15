@@ -1,15 +1,16 @@
 # DisiplinKu
 
+[![Unduh APK Android](https://img.shields.io/badge/Unduh_APK-Android-1B5E4B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/OWNER/displinku/releases/latest/download/DisiplinKu-debug.apk)
+
+**[Klik di sini untuk langsung mengunduh DisiplinKu-debug.apk (Android)](https://github.com/OWNER/displinku/releases/latest/download/DisiplinKu-debug.apk)**
+
 Aplikasi Android untuk membangun pola kebiasaan yang teratur dan jelas dengan pengingat harian inspiratif, grafik kemajuan, catatan harian, evaluasi harian, mode gelap, serta widget layar utama interaktif.
 
-## Unduh & Instal Langsung di HP Android (Xiaomi / Android Lainnya)
+## Cara Instal di HP Android (Xiaomi 15T & Android Lainnya)
 
-Setiap kali kode didorong (push) ke repositori GitHub ini, **GitHub Actions** secara otomatis membangun file APK yang siap diinstal langsung dari HP Android:
-
-1. Buka halaman repositori ini di browser HP Anda, lalu ketuk tab **Releases** (atau buka `/releases`).
-2. Pada rilis **DisiplinKu Android APK (Terbaru)**, ketuk **Assets** dan unduh **`DisiplinKu-debug.apk`**.
-3. Setelah selesai diunduh, buka file tersebut dan izinkan **Instal dari Sumber Tidak Dikenal** jika diminta oleh sistem.
-4. Untuk **HP Xiaomi (HyperOS/MIUI)**: setelah terinstal, buka **Info Aplikasi > Penghemat Baterai > Tanpa Pembatasan** dan aktifkan **Notifikasi** agar pengingat harian dan pembaruan widget berjalan lancar.
+1. Ketuk tombol **Unduh APK Android** di atas (atau buka bagian **Releases** di halaman repositori ini) untuk mengunduh **`DisiplinKu-debug.apk`**.
+2. Buka file yang sudah terunduh, lalu izinkan **Instal dari Sumber Tidak Dikenal** jika diminta oleh sistem.
+3. Khusus **HP Xiaomi (HyperOS/MIUI)**: setelah terinstal, buka **Info Aplikasi > Penghemat Baterai > Tanpa Pembatasan** dan aktifkan **Notifikasi** agar pengingat harian dan pembaruan widget berjalan lancar.
 
 ## Fitur Utama
 

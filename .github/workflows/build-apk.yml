@@ -10,6 +10,7 @@ permissions:
 jobs:
   build-apk:
     name: Build Debug APK
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
 
     steps:
@@ -53,3 +54,14 @@ jobs:
             Unduh **DisiplinKu-debug.apk** pada bagian **Assets** di bawah langsung dari browser HP Android Anda, lalu ketuk file untuk menginstal.
           files: DisiplinKu-debug.apk
           make_latest: true
+
+      - name: Set direct APK download link in README
+        run: |
+          if grep -q "OWNER/displinku" README.md; then
+            sed -i "s|OWNER/displinku|${{ github.repository }}|g" README.md
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "docs: set direct Android APK download link [skip ci]" || true
+            git push || true
+          fi
