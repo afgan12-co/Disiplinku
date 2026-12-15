@@ -55,13 +55,38 @@ jobs:
           files: DisiplinKu-debug.apk
           make_latest: true
 
-      - name: Set direct APK download link in README
+      - name: Update README with direct Android APK download button
+        env:
+          REPO_SLUG: ${{ github.repository }}
         run: |
-          if grep -q "OWNER/displinku" README.md; then
-            sed -i "s|OWNER/displinku|${{ github.repository }}|g" README.md
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add README.md
-            git commit -m "docs: set direct Android APK download link [skip ci]" || true
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+
+          repo = os.environ["REPO_SLUG"]
+          apk_url = f"https://github.com/{repo}/releases/latest/download/DisiplinKu-debug.apk"
+          replacement = (
+              "<!-- APK_DOWNLOAD_START -->\n"
+              f"[![Unduh APK Android](https://img.shields.io/badge/Unduh_APK-Android-1B5E4B?style=for-the-badge&logo=android&logoColor=white)]({apk_url})\n\n"
+              f"**[Klik di sini untuk langsung mengunduh DisiplinKu-debug.apk (Android)]({apk_url})**\n"
+              "<!-- APK_DOWNLOAD_END -->"
+          )
+          readme = Path("README.md")
+          text = readme.read_text(encoding="utf-8")
+          new_text = re.sub(
+              r"<!-- APK_DOWNLOAD_START -->.*?<!-- APK_DOWNLOAD_END -->",
+              replacement,
+              text,
+              flags=re.S,
+          )
+          if new_text != text:
+              readme.write_text(new_text, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: update direct Android APK download link [skip ci]"
+            git pull --rebase || true
             git push || true
           fi
